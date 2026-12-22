@@ -21,6 +21,7 @@ import {
 } from '../utils/ssrf.js';
 import { getUserDao } from '../dao/index.js';
 import { sanitizeStringForLogging, createSafeJSON } from '../utils/serialization.js';
+import { flattenInput, packInput } from './httpToolInput.js';
 import { fromOpenApiSchema } from '../utils/openApiSchema.js';
 import {
   applySecurityToClient,
@@ -40,6 +41,7 @@ import {
 import { decodeOpenApiResponse, formatOpenApiErrorData } from '../utils/openApiResponse.js';
 
 export interface OpenAPIToolInfo {
+  flatInput?: boolean;
   name: string;
   description: string;
   inputSchema: Record<string, unknown>;
@@ -611,6 +613,10 @@ export class OpenAPIClient {
           responses: operation.responses,
         };
 
+        if ('x-flat-input' in operation && operation['x-flat-input'] === true) {
+          tool.flatInput = true;
+          tool.inputSchema = flattenInput(tool.inputSchema);
+        }
         this.tools.push(tool);
       }
     }
@@ -729,7 +735,7 @@ export class OpenAPIClient {
 
   async callTool(
     toolName: string,
-    args: Record<string, unknown>,
+    rawArgs: Record<string, unknown>,
     passthroughHeaders?: Record<string, string>,
     hasRetriedAfterUnauthorized = false,
     sessionId?: string,
@@ -739,6 +745,7 @@ export class OpenAPIClient {
       throw new Error(`Tool '${toolName}' not found`);
     }
 
+    const args = tool.flatInput ? packInput(tool, rawArgs) : rawArgs;
     let attemptedUpstreamRequest = false;
     let authorizationUsedForRequest: string | undefined;
     let personalAccessToken: string | undefined;
@@ -970,7 +977,7 @@ export class OpenAPIClient {
           this.getPersonalAccessToken
         ) {
           await this.getPersonalAccessToken(personalAccessToken);
-          return this.callTool(toolName, args, passthroughHeaders, true, sessionId);
+          return this.callTool(toolName, rawArgs, passthroughHeaders, true, sessionId);
         }
         if (
           !isReplicaMode() && attemptedUpstreamRequest &&
@@ -979,7 +986,7 @@ export class OpenAPIClient {
           authorizationUsedForRequest &&
           authorizationUsedForRequest !== this.getDefaultAuthorizationHeader()
         ) {
-          return this.callTool(toolName, args, passthroughHeaders, true, sessionId);
+          return this.callTool(toolName, rawArgs, passthroughHeaders, true, sessionId);
         }
 
         if (
@@ -988,7 +995,7 @@ export class OpenAPIClient {
           !hasRetriedAfterUnauthorized &&
           (await this.invalidateRefreshableOAuth2Token())
         ) {
-          return this.callTool(toolName, args, passthroughHeaders, true, sessionId);
+          return this.callTool(toolName, rawArgs, passthroughHeaders, true, sessionId);
         }
 
         const status = error.response?.status ?? 'unknown';

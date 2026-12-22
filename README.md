@@ -1,5 +1,7 @@
 # MCPHub
 
+[HTTP tools and standalone deployment for this fork](deploy/http/README.md)
+
 > An open-source, self-hosted MCP gateway and control plane for connecting, controlling, and operating MCP servers.
 
 [![CI](https://github.com/samanhappy/mcphub/actions/workflows/ci.yml/badge.svg)](https://github.com/samanhappy/mcphub/actions/workflows/ci.yml)

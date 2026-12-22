@@ -256,6 +256,8 @@
     "typeStdio": "STDIO",
     "typeSse": "SSE",
     "typeStreamableHttp": "Streamable HTTP",
+    "typeHttpTools": "HTTP tools",
+    "typeHttpToolsHint": "Configure endpoints",
     "typeOpenapi": "OpenAPI",
     "mcpApp": "App MCP — este servidor disponibiliza recursos de interface interativos",
     "visibility": "Visibilidade",

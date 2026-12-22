@@ -271,6 +271,8 @@
     "typeStdio": "STDIO",
     "typeSse": "SSE",
     "typeStreamableHttp": "Streamable HTTP",
+    "typeHttpTools": "HTTP tools",
+    "typeHttpToolsHint": "Configure endpoints",
     "typeOpenapi": "OpenAPI",
     "mcpApp": "Ứng dụng MCP — máy chủ này cung cấp tài nguyên UI tương tác",
     "visibility": "Hiển thị",

@@ -1,5 +1,7 @@
 # MCPHub
 
+[本分支的 HTTP 工具配置与独立部署说明](deploy/http/README.md)
+
 > 开源、自托管的 MCP 网关与控制平面，用于连接、控制和运行 MCP 服务器。
 
 [![CI](https://github.com/samanhappy/mcphub/actions/workflows/ci.yml/badge.svg)](https://github.com/samanhappy/mcphub/actions/workflows/ci.yml)

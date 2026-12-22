@@ -1,3 +1,4 @@
+import HttpTools, { hasHttpTools } from './HttpTools.js';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { EnvVar, GraphQLToolStats, OpenApiToolStats, ServerFormData } from '@/types';
@@ -74,6 +75,7 @@ export const ConnectionSection: React.FC<ConnectionSectionProps> = ({
   onFieldMutated,
 }) => {
   const { t } = useTranslation();
+  const [visual, setVisual] = React.useState(() => hasHttpTools(formData.openapi?.schema));
 
   return (
     <div className="space-y-4">
@@ -172,10 +174,17 @@ export const ConnectionSection: React.FC<ConnectionSectionProps> = ({
         <div>
           <FieldLabel>{t('server.type')}</FieldLabel>
           <ServerTypeSelector
-            value={serverType}
+            value={serverType === 'openapi' && visual ? 'http-tools' : serverType}
             onChange={(nextType) => {
               onFieldMutated();
-              onServerTypeChange(nextType);
+              const http = nextType === 'http-tools';
+              setVisual(http);
+              onServerTypeChange(http ? 'openapi' : nextType);
+              if (http) {
+                setFormData((prev) => ({
+                  ...prev, openapi: { ...prev.openapi!, inputMode: 'schema' },
+                }));
+              }
             }}
             canInstallStdio={canInstallStdio}
           />
@@ -208,6 +217,15 @@ export const ConnectionSection: React.FC<ConnectionSectionProps> = ({
             />
           ) : serverType === 'openapi' ? (
             <>
+              {visual ? (
+                <HttpTools
+                  value={formData.openapi?.schema || ''}
+                  onChange={(schema) => {
+                    onFieldMutated();
+                    setFormData((prev) => ({ ...prev, openapi: { ...prev.openapi!, schema } }));
+                  }}
+                />
+              ) : <>
               <div>
                 <FieldLabel>{t('server.openapi.inputMode')}</FieldLabel>
                 <div
@@ -312,6 +330,7 @@ export const ConnectionSection: React.FC<ConnectionSectionProps> = ({
                 </div>
               )}
 
+              </>}
               {!isEdit && openApiSourcePresent && (
                 <div
                   className="rounded-lg border border-blue-200 bg-blue-50/70 p-3 text-xs dark:border-blue-900/70 dark:bg-blue-950/30"

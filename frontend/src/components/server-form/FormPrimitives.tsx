@@ -272,14 +272,15 @@ export const ArgumentListEditor: React.FC<ArgumentListEditorProps> = ({
   </div>
 );
 
+type EditorType = ServerType | 'http-tools';
 interface ServerTypeSelectorProps {
-  value: ServerType;
-  onChange: (type: ServerType) => void;
+  value: EditorType;
+  onChange: (type: EditorType) => void;
   canInstallStdio: boolean;
 }
 
 const SERVER_TYPE_OPTIONS: Array<{
-  type: ServerType;
+  type: EditorType;
   id: string;
   labelKey: string;
   hintKey: string;
@@ -311,6 +312,14 @@ const SERVER_TYPE_OPTIONS: Array<{
     icon: Radio,
   },
   {
+    type: 'http-tools',
+    id: 'server-type-http-tools',
+    labelKey: 'server.typeHttpTools',
+    hintKey: 'server.typeHttpToolsHint',
+    fallbackHint: 'Configure endpoints',
+    icon: Globe,
+  },
+  {
     type: 'openapi',
     id: 'server-type-openapi',
     labelKey: 'server.typeOpenapi',
@@ -336,7 +345,7 @@ export const ServerTypeSelector: React.FC<ServerTypeSelectorProps> = ({
   const { t } = useTranslation();
 
   return (
-    <div role="radiogroup" aria-label={t('server.type')} className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+    <div role="radiogroup" aria-label={t('server.type')} className="grid grid-cols-2 sm:grid-cols-3 gap-2">
       {SERVER_TYPE_OPTIONS.map(({ type, id, labelKey, hintKey, fallbackHint, icon: Icon }) => {
         const selected = value === type;
         const disabled = type === 'stdio' && !canInstallStdio;

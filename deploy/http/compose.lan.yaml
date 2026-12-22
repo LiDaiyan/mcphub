@@ -1,0 +1,7 @@
+services:
+  hub:
+    environment:
+      INSTALL_BASE_URL: "http://${YQ_LAN_IP:?Set YQ_LAN_IP}:3389"
+  endpoint:
+    ports:
+      - "${YQ_LAN_IP:?Set YQ_LAN_IP}:3389:8080"

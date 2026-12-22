@@ -1280,6 +1280,8 @@
     "typeStdio": "STDIO",
     "typeSse": "SSE",
     "typeStreamableHttp": "Streamable HTTP",
+    "typeHttpTools": "HTTP tools",
+    "typeHttpToolsHint": "Configure endpoints",
     "typeOpenapi": "OpenAPI",
     "typeGraphql": "GraphQL",
     "typeGraphqlHint": "Предопределённые запросы",

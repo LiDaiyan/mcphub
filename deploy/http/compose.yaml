@@ -1,0 +1,29 @@
+name: yq-mcphub
+services:
+  hub:
+    image: lidaiyan/mcphub:http-tools
+    pull_policy: never
+    restart: unless-stopped
+    user: "${HUB_UID}:${HUB_GID}"
+    environment:
+      HOME: /tmp
+    ports:
+      - "127.0.0.1:3388:3000"
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+  endpoint:
+    image: nginx@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
+    depends_on: [hub]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.2:3389:8080"
+    volumes:
+      - ./yq.conf:/etc/nginx/conf.d/default.conf:ro

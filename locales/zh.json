@@ -271,6 +271,8 @@
     "typeStdio": "STDIO",
     "typeSse": "SSE",
     "typeStreamableHttp": "流式 HTTP",
+    "typeHttpTools": "HTTP 工具",
+    "typeHttpToolsHint": "可视化配置接口",
     "typeOpenapi": "OpenAPI",
     "mcpApp": "MCP App — 此服务器暴露交互式 UI 资源",
     "visibility": "可见性",

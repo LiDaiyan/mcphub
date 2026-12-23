@@ -1,0 +1,21 @@
+{
+  "users": [],
+  "mcpServers": {},
+  "groups": [
+    {
+      "id": "e76d39d6-37d0-47af-884e-e262355612a2",
+      "name": "yq",
+      "servers": []
+    }
+  ],
+  "systemConfig": {
+    "routing": {
+      "enableBearerAuth": true,
+      "enableGroupNameRoute": true,
+      "enableGlobalRoute": false
+    },
+    "oauthServer": {
+      "enabled": false
+    }
+  }
+}

@@ -59,3 +59,6 @@ temp-test-config/
 
 # Local GitHub coordinator state (never commit)
 .agents/state/
+
+# Local HTTP deployment, credentials and backups
+/runtime/

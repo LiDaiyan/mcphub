@@ -9,27 +9,53 @@
 - 支持 JSON、URL 编码表单、Multipart 文本字段。GET 使用查询参数。嵌套对象、数组及文件上传请用原生 OpenAPI 模式。只在简单接口中使用 x-flat-input，表单会重新生成该操作的定义。每条路径（含固定查询字符串）只对应一个可视化工具。固定查询字符串的写法依赖 MCPHub，不能保证其他 OpenAPI 软件兼容。
 - 「HTTP 工具」是编辑方式，服务列表中协议仍显示 OpenAPI。未标记 x-flat-input 的标准操作仍使用原生 body 格式。运行和结果查看沿用 MCPHub 的工具调用面板。
 
-## Linux 自托管
+## Linux 服务器部署
 
-需要 Docker、Compose v2、Bash、OpenSSL。在仓库根目录执行：
+使用 Docker、Compose v2、Bash 和 OpenSSL。以下命令都在仓库根目录执行，无需 export 环境变量。首次启动会构建镜像、从 .env.example 初始化 .env、生成密码与密钥，并创建空的 yq 分组。
 
 ```sh
-bash deploy/http/start.sh
-cd ~/.local/share/yq-mcphub
+bash start.sh
 docker compose ps
+grep '^ADMIN_PASSWORD=' .env
 ```
 
-脚本用锁定版本的官方运行镜像提供生产依赖，并从当前分支编译前后端。更新依赖时同步检查 Dockerfile 的锁文件比对和基础镜像。默认运行目录可用 MCPHUB_HOME 指定。构建网络受限的 Linux 主机可在确认网络环境后设置 BUILD_NETWORK=host。重复部署会先备份现有配置及数据，再更新 Compose 和 yq.conf。自定义代理规则应在源码中维护。
+管理员账号为 admin。后台仅绑定 http://127.0.0.1:3388/servers 。在另一台电脑上可用 `ssh -L 13388:127.0.0.1:3388 user@server` 建立隧道后访问 http://127.0.0.1:13388/servers 。通过 OpenAPI 导入服务，加入 yq 分组，再为各个客户端生成限该组的 Bearer Key。
 
-首次安装默认创建空 yq 分组，不包含任何真实工具或密钥。管理后台 http://127.0.0.1:3388/servers 仅本机访问。管理员 admin 的初始密码在运行目录 .env 中。将工具加入 yq 分组，并给调用方分别创建限该组的 Bearer Key。nginx 仅代理 /mcp/yq，本机查询地址 http://127.0.0.2:3389/mcp/yq。
+本机查询地址为 http://127.0.0.2:3389/mcp/yq 。如果要开放给局域网，可在首次启动前复制 .env.example 为 .env，或者启动后直接编辑 .env。取消下面两行的注释并替换为服务器真实内网 IP。
 
-局域网模式在运行目录 .env 中设置 YQ_LAN_IP 为宿主机实际地址、COMPOSE_FILE=compose.yaml:compose.lan.yaml，执行 docker compose up -d。仅在可信网络使用 HTTP，跨网应配置 HTTPS 和访问控制。新服务器须确认端口未占用。
+```dotenv
+YQ_LAN_IP=192.168.1.100
+COMPOSE_FILE=compose.yaml:compose.lan.yaml
+```
 
-## 迁移和回滚
+已启动时执行 `docker compose up -d` 使配置生效。Nginx 仅代理 /mcp/yq。明文 HTTP 限可信网络使用，跨网应配置 HTTPS 和访问控制。默认构建网络不可用时可在 Linux 上确认网络环境后将 .env 中的 BUILD_NETWORK 设为 host，再运行启动脚本。
 
-迁移现有实例时先停止写入。通过受保护通道复制原运行目录的 data/ 和 .env 到目标运行目录，保留 MCPHUB_CREDENTIAL_ENCRYPTION_KEY。调整 HUB_UID、HUB_GID、数据属主和 YQ_LAN_IP 后再运行脚本。勿将任何运行文件提交到 Git。若只需要配置新客户端，请单独发放新凭据。
+## 日常操作
 
-回滚前在运行目录停止服务。还原 backup-http.* 中的 Compose 文件、yq.conf 和 .env。原镜像若使用本地标签，按备份 image-id 恢复标签。旧挂载版需保留原 editor/ 目录。通常无需还原 data，避免覆盖上线后的修改。检查配置后运行 docker compose up -d。
+```sh
+docker compose logs -f
+docker compose restart
+docker compose down
+docker compose up -d
+```
+
+升级代码后再次运行 `bash start.sh`。脚本在重建容器前备份 .env 和 runtime/data/ 到 runtime/backups/，不会覆盖已有工具和凭据。旧命令 `bash deploy/http/start.sh` 仍可使用。镜像使用锁定版本的官方生产依赖，更新锁文件时要同步检查 deploy/http/Dockerfile 基础镜像。
+
+根目录 .env 和整个 runtime/ 已从 Git 与 Docker 构建上下文排除。请勿用 git clean -fdx 清理部署目录。另行安全备份 .env 和 runtime/data/，丢失原加密密钥会导致已存凭据无法使用。不要用 .env.example 覆盖现有 .env。
+
+## 从旧目录升级（仅限已有实例）
+
+若检测到旧实例，首次启动会中止，避免以空分组替换旧服务。确认当前仓库没有 .env 和 runtime/data 后，在根目录执行以下一次性操作。自定义旧目录的用户请替换路径。
+
+```sh
+docker compose --project-directory "$HOME/.local/share/yq-mcphub" stop hub
+mkdir -p -m 700 runtime
+cp -an ~/.local/share/yq-mcphub/.env .
+cp -an ~/.local/share/yq-mcphub/data runtime/
+bash start.sh
+```
+
+旧目录保留作备份。若需回滚，在新仓库执行 docker compose down，确认旧目录仍有对应的镜像、凭据及配置后在旧目录恢复。切换后新增的数据需单独备份。
 
 ## 开发验证
 

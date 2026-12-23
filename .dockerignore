@@ -28,3 +28,6 @@ yarn-error.log*
 
 # Runtime state (staging ledger, uploads, DB files) never belongs in the image.
 data/
+
+# Local HTTP deployment, credentials and backups
+runtime/

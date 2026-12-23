@@ -45,7 +45,12 @@ docker compose up -d
 
 ## 从旧目录升级（仅限已有实例）
 
-若检测到旧实例，首次启动会中止，避免以空分组替换旧服务。确认当前仓库没有 .env 和 runtime/data 后，在根目录执行以下一次性操作。自定义旧目录的用户请替换路径。
+只有旧目录、容器已经停止时，直接运行 `bash start.sh` 即可。脚本不会从旧目录导入数据。
+
+若同一 Compose 项目的旧服务仍在运行，可选择：
+
+- 全新部署时执行 `bash start.sh --fresh`。构建完成后 Compose 会替换旧容器，旧目录仍保留。新实例默认使用项目内的密码和密钥，需重新配置工具和访问凭据。已有项目数据时此选项不会清空或重置它。后续更新用 `bash start.sh` 即可。
+- 需要保留原账号、密钥和工具时，先确认当前仓库没有 .env 和 runtime/data，再在根目录执行以下一次性操作。自定义旧目录的用户请替换路径。
 
 ```sh
 docker compose --project-directory "$HOME/.local/share/yq-mcphub" stop hub
